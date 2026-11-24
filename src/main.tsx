@@ -48,7 +48,7 @@ const router = createBrowserRouter([
       { path: 'register-user', element: <RegisterUser /> },
       { path: 'logout', element: <Logout /> },
       { path: 'forgot-password', element: <ForgotPassword /> },
-      { path: 'reset-password', element: <ResetPassword /> },
+      { path: 'reset-password/:userId/:token', element: <ResetPassword /> },
     ],
   },
 ]);
