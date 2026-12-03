@@ -46,6 +46,7 @@ const NavBar = () => {
             icon={<CiSearch />}
             placeholder="Search articles, GIFs, colleagues..."
             type="text"
+            name="search"
           />
 
           <div className="flex items-center gap-3 h-full">
