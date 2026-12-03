@@ -6,12 +6,9 @@ import { useEffect, useState, type SubmitEvent } from 'react';
 import { UserAuth } from '../context/AuthContext';
 import * as AuthTypes from '../types/authFlow.types';
 import axiosInstance from '../config/axios.config';
+import { toast } from 'react-toastify';
 
 const Login = () => {
-  const [userCred, setUserCred] = useState<AuthTypes.LoginUserInput>({
-    email: '',
-    password: '',
-  });
   const [error, setError] = useState<string>('');
   const [loading, setLoading] = useState<boolean>(false);
   const { login, user } = UserAuth();
@@ -23,21 +20,19 @@ const Login = () => {
     }
   }, [user, navigate]);
 
-  const changeInputHandler = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setUserCred((prevState) => {
-      return { ...prevState, [e.target.name]: e.target.value };
-    });
-  };
-
-  const handleLogin = async (e: SubmitEvent<HTMLFormElement>) => {
+  const handleLogin = async (
+    e: SubmitEvent<HTMLFormElement>,
+    dataToApi: AuthTypes.LoginUserInput
+  ) => {
     e.preventDefault();
     setError('');
     setLoading(true);
     try {
-      await axiosInstance.post('/users/signin', userCred).then((response) => {
+      await axiosInstance.post('/users/signin', dataToApi).then((response) => {
         login(response.data.data);
         setLoading(false);
-        navigate('/');
+        toast.success('Login successful, welcome back!');
+        navigate('/feed');
         if (!response.data) {
           setLoading(false);
           return setError("Couldn't login user, please try again");
@@ -95,14 +90,7 @@ const Login = () => {
         <h1 className="text-3xl font-semibold mb-3">Welcome back</h1>
         <p className="text-gray-500 text-lg">Sign in to your account to continue</p>
 
-        <LoginForm
-          handleLogin={handleLogin}
-          loading={loading}
-          error={error}
-          emailValue={userCred.email}
-          passwordValue={userCred.password}
-          changeInputHandler={changeInputHandler}
-        />
+        <LoginForm handleLogin={handleLogin} loading={loading} error={error} />
 
         <p className="text-gray-500 text-md">
           Don't have an account?{' '}

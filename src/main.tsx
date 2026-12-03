@@ -16,6 +16,7 @@ import RegisterUser from './pages/RegisterUser';
 import ForgotPassword from './pages/ForgotPassword';
 import ResetPassword from './pages/ResetPassword';
 import { UserProvider } from './context/AuthContext';
+import { ToastContainer } from 'react-toastify';
 
 const router = createBrowserRouter([
   {
@@ -55,6 +56,13 @@ const router = createBrowserRouter([
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
+    <ToastContainer
+      autoClose={3000}
+      position="bottom-right"
+      hideProgressBar={true}
+      closeOnClick={true}
+      theme="colored"
+    />
     <RouterProvider router={router} />
   </StrictMode>
 );

@@ -1,38 +1,35 @@
 import type { ReactNode } from 'react';
+import type { FieldValues, Path, UseFormRegister } from 'react-hook-form';
 
-type InputProps = {
+type InputProps<T extends FieldValues> = {
   formStyle: string;
   type: string;
   value?: string;
   placeholder: string;
-  onChange?: (e: React.ChangeEvent<HTMLInputElement>) => void;
-  name?: string;
-  required?: boolean;
+  name: Path<T>;
   icon?: ReactNode;
   eyeIcon?: ReactNode;
+  register?: UseFormRegister<T>;
 };
-const Input = ({
+
+const Input = <T extends FieldValues>({
   type,
-  value,
   placeholder,
-  onChange,
   name,
-  required,
   icon,
   eyeIcon,
   formStyle,
-}: InputProps) => {
+  register,
+}: InputProps<T>) => {
   return (
     <div className={formStyle}>
       {icon}
       <input
         type={type}
         name={name}
-        value={value}
         placeholder={placeholder}
-        onChange={onChange}
         className="text-md w-full focus:outline-none"
-        required={required}
+        {...(register && { ...register(name) })}
       />
       {eyeIcon}
     </div>

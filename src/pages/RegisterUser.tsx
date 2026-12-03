@@ -5,6 +5,7 @@ import * as AuthTypes from '../types/authFlow.types';
 import { useState, type SubmitEvent } from 'react';
 import axiosInstance from '../config/axios.config';
 import { toast } from 'react-toastify';
+import { useNavigate } from 'react-router-dom';
 
 const RegisterUser = () => {
   const userObj: AuthTypes.RegisterUserInput = {
@@ -17,40 +18,27 @@ const RegisterUser = () => {
     department: '',
     address: '',
   };
-  const [userCred, setUserCred] = useState<AuthTypes.RegisterUserInput>(userObj);
+  const navigate = useNavigate();
   const [error, setError] = useState<string>('');
   const [loading, setLoading] = useState<boolean>(false);
-
-  const changeInputHandler = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setUserCred((prevState) => {
-      return { ...prevState, [e.target.name]: e.target.value };
-    });
-  };
-
-  const changeSelectHandler = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    setUserCred((prevState) => {
-      return { ...prevState, [e.target.name]: e.target.value };
-    });
-  };
 
   const genderOptions = ['male', 'female'];
   const jobRoleOptions = ['admin', 'employee'];
 
-  const handleRegister = async (e: SubmitEvent<HTMLFormElement>) => {
+  const handleRegister = async (
+    e: SubmitEvent<HTMLFormElement>,
+    apiData: AuthTypes.RegisterUserInput
+  ) => {
     e.preventDefault();
     setError('');
     setLoading(true);
     try {
-      await axiosInstance.post('/users/admin/createUser', userCred).then((response) => {
-        toast.success(
-          'User registered successfully! navigate to the colleagues page to view user profile.',
-          {
-            position: 'bottom-right',
-            autoClose: 5000,
-          }
-        );
+      console.log('Login Data:', apiData);
+      await axiosInstance.post('/users/admin/createUser', apiData).then((response) => {
         setLoading(false);
-        setUserCred(userObj);
+        apiData = userObj;
+        toast.success('User registered successfully!');
+        navigate('/feed');
         if (!response.data) {
           setLoading(false);
           return setError("Couldn't register user, please try again");
@@ -83,16 +71,8 @@ const RegisterUser = () => {
 
         <CreateUserForm
           handleRegister={handleRegister}
-          changeInputHandler={changeInputHandler}
-          changeSelectHandler={changeSelectHandler}
           genderOptions={genderOptions}
           jobRoleOptions={jobRoleOptions}
-          firstNameValue={userCred.firstName}
-          lastNameValue={userCred.lastName}
-          emailValue={userCred.email}
-          passwordValue={userCred.password}
-          departmentValue={userCred.department}
-          addressValue={userCred.address}
           error={error}
           loading={loading}
         />
