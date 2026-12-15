@@ -1,17 +1,30 @@
 export interface User {
+  message: string;
+  userId: number;
+  firstName: string;
+  lastName: string;
+  email: string;
+  gender: string;
+  userImg: string;
+  jobRole: string;
+  department: string;
+  address: string;
+  createdOn: string;
+}
+
+export interface SessionData {
   token: string;
   userId: number;
   firstName: string;
   lastName: string;
   email: string;
   jobRole: string;
-  userImg: string | null;
   expiresAt: number;
 }
 
 export interface AuthContextType {
   user: User | null;
-  login: (userData: User) => void;
+  login: (userAuthData: SessionData) => void;
   logout: () => void;
   isLoading?: boolean;
   error: string;

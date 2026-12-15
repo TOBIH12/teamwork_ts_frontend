@@ -2,44 +2,31 @@ import { RiGroupLine } from 'react-icons/ri';
 import LoginForm from '../components/LoginForm';
 import TeamworkLogo from '../components/TeamworkLogo';
 import { useNavigate } from 'react-router-dom';
-import { useEffect, useState, type SubmitEvent } from 'react';
+import { useState, type SubmitEvent } from 'react';
 import { UserAuth } from '../context/AuthContext';
 import * as AuthTypes from '../types/authFlow.types';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import axiosInstance from '../config/axios.config';
 import { toast } from 'react-toastify';
 
 const Login = () => {
+  const queryClient = useQueryClient();
   const [error, setError] = useState<string>('');
-  const [loading, setLoading] = useState<boolean>(false);
-  const { login, user } = UserAuth();
+  const { login } = UserAuth();
   const navigate = useNavigate();
 
-  useEffect(() => {
-    if (user) {
-      navigate('/');
-    }
-  }, [user, navigate]);
-
-  const handleLogin = async (
-    e: SubmitEvent<HTMLFormElement>,
-    dataToApi: AuthTypes.LoginUserInput
-  ) => {
-    e.preventDefault();
+  const loginUser = async (dataToApi: AuthTypes.LoginUserInput) => {
     setError('');
-    setLoading(true);
     try {
       await axiosInstance.post('/users/signin', dataToApi).then((response) => {
         login(response.data.data);
-        setLoading(false);
         toast.success('Login successful, welcome back!');
         navigate('/feed');
         if (!response.data) {
-          setLoading(false);
           return setError("Couldn't login user, please try again");
         }
       });
     } catch (err: any) {
-      setLoading(false);
       if (err.response) {
         setError(err.response.data.error);
       } else if (err.request) {
@@ -48,6 +35,21 @@ const Login = () => {
         setError(`Error: ${err.message}`);
       }
     }
+  };
+
+  const { mutate, isPending } = useMutation({
+    mutationFn: loginUser,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['userData'], refetchType: 'all' });
+    },
+  });
+
+  const handleLogin = async (
+    e: SubmitEvent<HTMLFormElement>,
+    dataToApi: AuthTypes.LoginUserInput
+  ) => {
+    e.preventDefault();
+    mutate(dataToApi);
   };
 
   return (
@@ -90,7 +92,7 @@ const Login = () => {
         <h1 className="text-3xl font-semibold mb-3">Welcome back</h1>
         <p className="text-gray-500 text-lg">Sign in to your account to continue</p>
 
-        <LoginForm handleLogin={handleLogin} loading={loading} error={error} />
+        <LoginForm handleLogin={handleLogin} loading={isPending} error={error} />
 
         <p className="text-gray-500 text-md">
           Don't have an account?{' '}

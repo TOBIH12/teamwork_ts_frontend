@@ -6,6 +6,7 @@ import { useState, type SubmitEvent } from 'react';
 import axiosInstance from '../config/axios.config';
 import { toast } from 'react-toastify';
 import { useNavigate } from 'react-router-dom';
+import { useMutation } from '@tanstack/react-query';
 
 const RegisterUser = () => {
   const userObj: AuthTypes.RegisterUserInput = {
@@ -20,32 +21,23 @@ const RegisterUser = () => {
   };
   const navigate = useNavigate();
   const [error, setError] = useState<string>('');
-  const [loading, setLoading] = useState<boolean>(false);
 
   const genderOptions = ['male', 'female'];
   const jobRoleOptions = ['admin', 'employee'];
 
-  const handleRegister = async (
-    e: SubmitEvent<HTMLFormElement>,
-    apiData: AuthTypes.RegisterUserInput
-  ) => {
-    e.preventDefault();
+  const registerUser = async (apiData: AuthTypes.RegisterUserInput) => {
     setError('');
-    setLoading(true);
     try {
-      console.log('Login Data:', apiData);
+      console.log('Register Data:', apiData);
       await axiosInstance.post('/users/admin/createUser', apiData).then((response) => {
-        setLoading(false);
         apiData = userObj;
         toast.success('User registered successfully!');
-        navigate('/feed');
+        navigate('/colleagues');
         if (!response.data) {
-          setLoading(false);
           return setError("Couldn't register user, please try again");
         }
       });
     } catch (err: any) {
-      setLoading(false);
       if (err.response) {
         setError(err.response.data.error);
       } else if (err.request) {
@@ -54,6 +46,18 @@ const RegisterUser = () => {
         setError(`Error: ${err.message}`);
       }
     }
+  };
+
+  const { mutate, isPending } = useMutation({
+    mutationFn: registerUser,
+  });
+
+  const handleRegister = async (
+    e: SubmitEvent<HTMLFormElement>,
+    apiData: AuthTypes.RegisterUserInput
+  ) => {
+    e.preventDefault();
+    mutate(apiData);
   };
 
   return (
@@ -74,7 +78,7 @@ const RegisterUser = () => {
           genderOptions={genderOptions}
           jobRoleOptions={jobRoleOptions}
           error={error}
-          loading={loading}
+          loading={isPending}
         />
       </div>
     </div>
