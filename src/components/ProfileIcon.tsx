@@ -9,7 +9,7 @@ export const ProfileIcon = () => {
 
 export const PreviewIcon = ({ source, alt }: ProfileProps) => {
   return (
-    <div className="w-10 h-10 rounded-full overflow-hidden border border-2 border-[#27aa83]/30 cursor-pointer">
+    <div className="w-10 h-10 rounded-full overflow-hidden border border-2 border-[#27aa83]/70 cursor-pointer">
       <img
         src={source}
         alt={alt}

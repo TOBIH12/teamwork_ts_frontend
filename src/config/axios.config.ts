@@ -1,8 +1,8 @@
 import axios from 'axios';
+import * as Session from '../utils/session';
 
-// Create an Axios instance
 const axiosInstance = axios.create({
-  baseURL: import.meta.env.VITE_FRONTEND_BASE_URL, // Replace with your backend's base URL
+  baseURL: import.meta.env.VITE_FRONTEND_BASE_URL,
   timeout: 10000,
   withCredentials: true,
   headers: {
@@ -11,16 +11,31 @@ const axiosInstance = axios.create({
   },
 });
 
-// configure request interceptor to include the token in req.headers.Authorization
-axiosInstance.interceptors.request.use(
-  (req) => {
-    const token = localStorage.getItem('auth_token');
-    if (token) {
-      req.headers.Authorization = `Bearer ${token}`;
-    }
+axiosInstance.interceptors.request.use((req) => {
+  const sessionData = Session.getValidSession();
+
+  if (!sessionData && window.location.pathname === '/auth/login') {
     return req;
+  }
+
+  if (!sessionData && window.location.pathname !== '/auth/login') {
+    window.location.href = '/auth/login';
+    return Promise.reject(new Error('No valid session found. Redirecting to login.'));
+  }
+
+  req.headers.Authorization = `Bearer ${sessionData?.token}`;
+  return req;
+});
+
+axiosInstance.interceptors.response.use(
+  (response) => {
+    return response;
   },
   (error) => {
+    if (error.response && error.response.status === 401) {
+      Session.clearSession();
+      window.location.href = '/auth/login';
+    }
     return Promise.reject(error);
   }
 );

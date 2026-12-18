@@ -1,5 +1,5 @@
 export const emailStyle: string =
-  'flex items-center gap-2 p-2 rounded-md border-1 border-gray-300 mb-4 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[#27aa83]';
+  'flex items-center gap-2 p-2 rounded-md border-1 border-gray-300 mb-2 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[#27aa83]';
 
 export const passwordStyle: string =
   'flex items-center gap-2 p-2 rounded-md border-1 border-gray-300 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[#27aa83]';

@@ -6,11 +6,12 @@ type ButtonProps = {
   icon?: ReactNode;
   buttonText?: string;
   title: string;
+  disabled?: boolean;
 };
 
-const Button = ({ type, icon, buttonText, buttonStyle, title }: ButtonProps) => {
+const Button = ({ type, icon, buttonText, buttonStyle, title, disabled }: ButtonProps) => {
   return (
-    <button type={type} className={buttonStyle} title={title}>
+    <button type={type} className={buttonStyle} title={title} disabled={disabled}>
       {icon} {buttonText}
     </button>
   );

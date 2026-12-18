@@ -34,7 +34,7 @@ const ForgotPassword = () => {
               icon={<MdOutlineMailOutline className="text-gray-500 font-semibold" size={25} />}
               type="email"
               placeholder="you@email.com"
-              required
+              name="email"
             />
 
             <Button

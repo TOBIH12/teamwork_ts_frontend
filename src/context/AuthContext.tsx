@@ -1,47 +1,51 @@
-import { createContext, useContext, useEffect, useState } from 'react';
+import { useContext, useState } from 'react';
+import UserContext from './TypeContext';
 import * as AuthTypes from '../types/authFlow.types';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import * as Session from '../utils/session';
+import { fetchData } from '../config/fetch.config';
 
-export const UserContext = createContext<AuthTypes.AuthContextType | undefined>(undefined);
-
-export const UserProvider = ({ children }: any) => {
-  const [user, setUser] = useState<AuthTypes.User | null>(null);
+export const UserProvider = ({ children }: { children: React.ReactNode }) => {
   const [error, setError] = useState<string>('');
 
-  const handleUserAuthStorage = () => {
-    const storedUser = localStorage.getItem('auth_user');
-    if (storedUser) {
-      try {
-        setUser(JSON.parse(storedUser));
-      } catch (error: unknown) {
-        setError(
-          'Failed to parse stored user data: ' +
-            (error instanceof Error ? error.message : String(error))
-        );
-        localStorage.removeItem(storedUser);
+  const queryClient = useQueryClient();
+
+  const ONE_DAY_MS = 24 * 60 * 60 * 1000;
+
+  const { data: user, isLoading } = useQuery({
+    queryKey: ['userData'],
+    queryFn: async () => {
+      const response = await fetchData('/users/getMe');
+      if (!response) {
+        return null;
       }
-    }
-  };
+      return response.data;
+    },
+    staleTime: Infinity,
+    retry: false,
+    enabled: () => Boolean(Session.getValidSession()),
+  });
 
-  useEffect(() => {
-    handleUserAuthStorage();
-  }, []);
-
-  const login = (userData: AuthTypes.User) => {
-    setUser(userData);
-    localStorage.setItem('auth_user', JSON.stringify(userData));
-    localStorage.setItem('auth_token', userData.token);
+  const login = (userAuthData: AuthTypes.SessionData) => {
+    const sessionData = {
+      ...userAuthData,
+      expiresAt: Date.now() + ONE_DAY_MS,
+    };
+    localStorage.setItem('session_data', JSON.stringify(sessionData));
     setError('');
   };
 
   const logout = () => {
-    setUser(null);
-    localStorage.removeItem('auth_user');
-    localStorage.removeItem('auth_token');
+    queryClient.setQueryData(['userData'], null);
+    queryClient.removeQueries();
+    localStorage.removeItem('session_data');
     setError('');
   };
 
   return (
-    <UserContext.Provider value={{ user, login, logout, error }}>{children}</UserContext.Provider>
+    <UserContext.Provider value={{ user, login, logout, error, isLoading }}>
+      {children}
+    </UserContext.Provider>
   );
 };
 

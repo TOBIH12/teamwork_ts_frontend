@@ -5,48 +5,42 @@ import { useNavigate } from 'react-router-dom';
 import { useState, type SubmitEvent } from 'react';
 import { UserAuth } from '../context/AuthContext';
 import * as AuthTypes from '../types/authFlow.types';
-import axiosInstance from '../config/axios.config';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { toast } from 'react-toastify';
+import { postData } from '../config/fetch.config';
 
 const Login = () => {
-  const [userCred, setUserCred] = useState<AuthTypes.LoginUserInput>({
-    email: '',
-    password: '',
-  });
+  const queryClient = useQueryClient();
   const [error, setError] = useState<string>('');
-  const [loading, setLoading] = useState<boolean>(false);
   const { login } = UserAuth();
   const navigate = useNavigate();
 
-  const changeInputHandler = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setUserCred((prevState) => {
-      return { ...prevState, [e.target.name]: e.target.value };
-    });
-  };
-
-  const handleLogin = async (e: SubmitEvent<HTMLFormElement>) => {
-    e.preventDefault();
+  const loginUser = async (dataToApi: AuthTypes.LoginUserInput) => {
     setError('');
-    setLoading(true);
     try {
-      await axiosInstance.post('/users/signin', userCred).then((response) => {
-        login(response.data.data);
-        setLoading(false);
-        navigate('/');
-        if (!response.data) {
-          setLoading(false);
-          return setError("Couldn't login user, please try again");
-        }
+      await postData('/users/signin', dataToApi, false).then((response) => {
+        login(response.data);
+        toast.success('Login successful!');
+        navigate('/feed');
       });
     } catch (err: any) {
-      setLoading(false);
-      if (err.response) {
-        setError(err.response.data.error);
-      } else if (err.request) {
-        setError('No response from server, please try again later');
-      } else {
-        setError(`Error: ${err.message}`);
-      }
+      setError(`Error: ${err.message}`);
     }
+  };
+
+  const { mutate, isPending } = useMutation({
+    mutationFn: loginUser,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['userData'], refetchType: 'all' });
+    },
+  });
+
+  const handleLogin = async (
+    e: SubmitEvent<HTMLFormElement>,
+    dataToApi: AuthTypes.LoginUserInput
+  ) => {
+    e.preventDefault();
+    mutate(dataToApi);
   };
 
   return (
@@ -89,14 +83,7 @@ const Login = () => {
         <h1 className="text-3xl font-semibold mb-3">Welcome back</h1>
         <p className="text-gray-500 text-lg">Sign in to your account to continue</p>
 
-        <LoginForm
-          handleLogin={handleLogin}
-          loading={loading}
-          error={error}
-          emailValue={userCred.email}
-          passwordValue={userCred.password}
-          changeInputHandler={changeInputHandler}
-        />
+        <LoginForm handleLogin={handleLogin} loading={isPending} error={error} />
 
         <p className="text-gray-500 text-md">
           Don't have an account?{' '}
