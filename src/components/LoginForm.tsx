@@ -115,6 +115,7 @@ const LoginForm = ({ handleLogin, loading, error }: LoginProps) => {
           type="submit"
           icon={<FaRegCircle />}
           buttonStyle={loadingButtonStyle}
+          disabled
         />
       ) : (
         <Button

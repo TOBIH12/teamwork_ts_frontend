@@ -6,8 +6,8 @@ import { useState, type SubmitEvent } from 'react';
 import { UserAuth } from '../context/AuthContext';
 import * as AuthTypes from '../types/authFlow.types';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import axiosInstance from '../config/axios.config';
 import { toast } from 'react-toastify';
+import { postData } from '../config/fetch.config';
 
 const Login = () => {
   const queryClient = useQueryClient();
@@ -18,22 +18,13 @@ const Login = () => {
   const loginUser = async (dataToApi: AuthTypes.LoginUserInput) => {
     setError('');
     try {
-      await axiosInstance.post('/users/signin', dataToApi).then((response) => {
-        login(response.data.data);
-        toast.success('Login successful, welcome back!');
+      await postData('/users/signin', dataToApi, false).then((response) => {
+        login(response.data);
+        toast.success('Login successful!');
         navigate('/feed');
-        if (!response.data) {
-          return setError("Couldn't login user, please try again");
-        }
       });
     } catch (err: any) {
-      if (err.response) {
-        setError(err.response.data.error);
-      } else if (err.request) {
-        setError('No response from server, please try again later');
-      } else {
-        setError(`Error: ${err.message}`);
-      }
+      setError(`Error: ${err.message}`);
     }
   };
 

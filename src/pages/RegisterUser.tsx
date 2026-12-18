@@ -3,10 +3,10 @@ import TeamworkLogo from '../components/TeamworkLogo';
 import CreateUserForm from '../components/CreateUserForm';
 import * as AuthTypes from '../types/authFlow.types';
 import { useState, type SubmitEvent } from 'react';
-import axiosInstance from '../config/axios.config';
 import { toast } from 'react-toastify';
 import { useNavigate } from 'react-router-dom';
 import { useMutation } from '@tanstack/react-query';
+import { postData } from '../config/fetch.config';
 
 const RegisterUser = () => {
   const userObj: AuthTypes.RegisterUserInput = {
@@ -28,23 +28,16 @@ const RegisterUser = () => {
   const registerUser = async (apiData: AuthTypes.RegisterUserInput) => {
     setError('');
     try {
-      console.log('Register Data:', apiData);
-      await axiosInstance.post('/users/admin/createUser', apiData).then((response) => {
+      await postData('/users/admin/createUser', apiData, false).then((response) => {
         apiData = userObj;
         toast.success('User registered successfully!');
         navigate('/colleagues');
         if (!response.data) {
-          return setError("Couldn't register user, please try again");
+          return setError("Error: Couldn't register user, please try again");
         }
       });
     } catch (err: any) {
-      if (err.response) {
-        setError(err.response.data.error);
-      } else if (err.request) {
-        setError('No response from server, please try again later');
-      } else {
-        setError(`Error: ${err.message}`);
-      }
+      setError(`Error: ${err.message}`);
     }
   };
 

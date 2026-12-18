@@ -2,8 +2,8 @@ import { useContext, useState } from 'react';
 import UserContext from './TypeContext';
 import * as AuthTypes from '../types/authFlow.types';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import axiosInstance from '../config/axios.config';
 import * as Session from '../utils/session';
+import { fetchData } from '../config/fetch.config';
 
 export const UserProvider = ({ children }: { children: React.ReactNode }) => {
   const [error, setError] = useState<string>('');
@@ -15,11 +15,11 @@ export const UserProvider = ({ children }: { children: React.ReactNode }) => {
   const { data: user, isLoading } = useQuery({
     queryKey: ['userData'],
     queryFn: async () => {
-      const response = await axiosInstance.get('/users/getMe');
-      if (!response.data) {
+      const response = await fetchData('/users/getMe');
+      if (!response) {
         return null;
       }
-      return response.data.data;
+      return response.data;
     },
     staleTime: Infinity,
     retry: false,

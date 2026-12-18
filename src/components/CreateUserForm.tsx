@@ -238,6 +238,7 @@ const CreateUserForm = ({
           type="submit"
           icon={<FaRegCircle />}
           buttonStyle={loadingButtonStyle}
+          disabled
         />
       ) : (
         <Button
